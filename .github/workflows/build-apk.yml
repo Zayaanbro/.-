@@ -18,9 +18,17 @@ jobs:
       - name: Extract and normalize project ZIP
         run: |
           set -e
-          if [ -f "OmniRadar_3D_Android_v3_CockpitATC.zip" ]; then
-            echo "Extracting OmniRadar_3D_Android_v3_CockpitATC.zip..."
-            unzip -o OmniRadar_3D_Android_v3_CockpitATC.zip
+          ZIP_FILE=$(ls -1 OmniRadar*.zip 2>/dev/null | head -n 1 || true)
+          if [ -z "$ZIP_FILE" ]; then
+            ZIP_FILE=$(ls -1 *.zip 2>/dev/null | head -n 1 || true)
+          fi
+          if [ -n "$ZIP_FILE" ]; then
+            echo "Extracting $ZIP_FILE..."
+            unzip -o "$ZIP_FILE"
+          else
+            echo "No ZIP file found in repository root."
+            ls -la
+            exit 1
           fi
           if [ ! -f "settings.gradle.kts" ] && [ ! -f "settings.gradle" ]; then
             NESTED_DIR=$(find . -maxdepth 3 \( -name "settings.gradle.kts" -o -name "settings.gradle" \) | head -n 1 | xargs -r dirname)
